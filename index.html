@@ -368,7 +368,7 @@
                 <!-- Weekly items injected here -->
             </ul>
         </div>
-
+        
         <!-- Weekly Battle Pass Tasks Section -->
         <div class="section-card">
             <div class="section-header">
@@ -390,7 +390,6 @@
         <ul id="weeklyBP-list" class="task-list"></ul>
     </div>
     
-
     <!-- Confirmation Modal -->
     <div id="modal-overlay" class="modal-overlay">
         <div class="modal">
@@ -419,11 +418,8 @@
                 style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px;"
             >
                 <option value="daily">Daily Tasks</option>
-                <option value="tridaily">Tridaily Tasks</option>
                 <option value="weekly">Weekly Tasks</option>
                 <option value="weeklyBP">Weekly Battle Pass</option>
-                <option value="monthly">Monthly Tasks</option>
-                <option value="yearly">Yearly Tasks</option>
             </select>
     
             <textarea
@@ -480,7 +476,7 @@
             "Claim free Echoes and Astrites from Thousand Gateways",
             "Complete all time-limited events before reset",
             "Use 20 guaranteed boss Echo drops",
-            "Mine Floramber and Flourites"
+            "Mine Floramber and Flourites",
             "Craft weekly XP materials in Synthesis",
             "Craft Tuners (if needed)",
             "Farm 4-cost Echoes (if needed)",
@@ -703,9 +699,9 @@
             }
         
             // Check whether any scheduled resets are due
-            checkAutomaticResets();
+            //checkAutomaticResets();
         
-            render();
+            //render();
         }
 
         function saveState() {
