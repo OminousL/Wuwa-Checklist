@@ -535,119 +535,101 @@
         }
 
         // --- Automatic Reset System ---
-        //const RESET_KEY = 'wuwa_routine_reset_dates';
-        
-       // function getLocalDateString(date = new Date()) {
-            //const year = date.getFullYear();
-            //const month = String(date.getMonth() + 1).padStart(2, '0');
-            //const day = String(date.getDate()).padStart(2, '0');
-        
-            //return `${year}-${month}-${day}`;
-        //}
-        
-        //function getMondayDate(date = new Date()) {
-            //const monday = new Date(date);
-            //const day = monday.getDay();
-        
-            //monday.setDate(monday.getDate() - ((day + 6) % 7));
-        
-            //return getLocalDateString(monday);
-        //}
-        
-       // function getDayNumber(date = new Date()) {
-            //const localDate = getLocalDateString(date);
-            //const [year, month, day] = localDate.split('-').map(Number);
-        
-            //return Math.floor(
-                //Date.UTC(year, month - 1, day) / 86400000
-            //);
-        //}
-        
-        //function resetCategory(type) {
-            //if (!Array.isArray(state[type])) return;
-        
-            //state[type].forEach(task => {
-                //task.completed = false;
-            //});
-        //}
-        
-        //function checkAutomaticResets() {
-            //const today = new Date();
-            //const todayString = getLocalDateString(today);
-        
-            //let resetDates = {};
-        
-            //try {
-                //resetDates = JSON.parse(
-                    //localStorage.getItem(RESET_KEY) || '{}'
-                //);
-            //} catch (error) {
-                //resetDates = {};
-            //}
-        
-            //let changed = false;
-        
-            // Tridaily: Every 3 elapsed calendar days
-             // const todayNumber = getDayNumber(today);
-        
-             // if (resetDates.tridailyDay === undefined) {
-                 // resetDates.tridailyDay = todayNumber;
-             // } else if (
-                 // todayNumber - resetDates.tridailyDay >= 3
-             // ) {
-                 // resetCategory('tridaily');
-                 // resetDates.tridailyDay = todayNumber;
-                 // changed = true;
-             // }
-        
-            // Weekly: Every Monday
-            //const monday = getMondayDate(today);
-        
-            //if (resetDates.weeklyMonday === undefined) {
-                //resetDates.weeklyMonday = monday;
-            //} else if (resetDates.weeklyMonday !== monday) {
-                //resetCategory('weekly');
-                //resetCategory('weeklyBP');
-        
-                //resetDates.weeklyMonday = monday;
-                //changed = true;
-            //}
-        
-            // Monthly: First day of each month
-            //const currentMonth = `${today.getFullYear()}-${String(
-                //today.getMonth() + 1
-            //).padStart(2, '0')}`;
-        
-            //if (resetDates.monthly !== currentMonth) {
-                //if (resetDates.monthly !== undefined) {
-                    //resetCategory('monthly');
-                    //changed = true;
-                //}
-        
-                //resetDates.monthly = currentMonth;
-            //}
-        
-            // Yearly: January 1
-            //const currentYear = String(today.getFullYear());
-        
-            //if (resetDates.yearly !== currentYear) {
-                //if (resetDates.yearly !== undefined) {
-                    //resetCategory('yearly');
-                    //changed = true;
-                //}
-        
-                //resetDates.yearly = currentYear;
-            //}
-        
-            //localStorage.setItem(
-                //RESET_KEY,
-                //JSON.stringify(resetDates)
-            //);
-        
-            //if (changed) {
-                //saveState();
-            //}
-        //}
+        const RESET_KEY = 'wuwa_routine_reset_dates';
+
+        // Get the current date in local time
+        function getLocalDateString(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+
+            return `${year}-${month}-${day}`;
+        }
+
+        // Get the current reset period.
+        // Anything before 1 AM belongs to the previous day.
+        function getResetDate(date = new Date()) {
+            const resetDate = new Date(date);
+
+            if (resetDate.getHours() < 1) {
+                resetDate.setDate(resetDate.getDate() - 1);
+            }
+
+            return resetDate;
+        }
+
+        // Get Monday of the current weekly reset period
+        function getMondayDate(date = new Date()) {
+            const monday = new Date(date);
+            const day = monday.getDay();
+
+            monday.setDate(monday.getDate() - ((day + 6) % 7));
+
+            return getLocalDateString(monday);
+        }
+
+        // Reset a category's completion status
+        function resetCategory(type) {
+            if (!Array.isArray(state[type])) return;
+
+            state[type].forEach(task => {
+                task.completed = false;
+            });
+        }
+
+        // Check whether scheduled resets are due
+        function checkAutomaticResets() {
+            const now = new Date();
+
+            // Calculate the current daily and weekly reset periods
+            const resetDate = getResetDate(now);
+            const dailyPeriod = getLocalDateString(resetDate);
+            const weeklyPeriod = getMondayDate(resetDate);
+
+            let resetDates = {};
+
+            try {
+                resetDates = JSON.parse(
+                    localStorage.getItem(RESET_KEY) || '{}'
+                );
+            } catch (error) {
+                resetDates = {};
+            }
+
+            let changed = false;
+
+            // DAILY RESET - Every day at 1 AM
+            if (resetDates.daily === undefined) {
+                resetDates.daily = dailyPeriod;
+            } else if (resetDates.daily !== dailyPeriod) {
+                resetCategory('daily');
+
+                resetDates.daily = dailyPeriod;
+                changed = true;
+            }
+
+            // WEEKLY RESET - Every Monday at 1 AM
+            if (resetDates.weekly === undefined) {
+                resetDates.weekly = weeklyPeriod;
+            } else if (resetDates.weekly !== weeklyPeriod) {
+                resetCategory('weekly');
+                resetCategory('weeklyBP');
+
+                resetDates.weekly = weeklyPeriod;
+                changed = true;
+            }
+
+            // Save reset dates
+            localStorage.setItem(
+                RESET_KEY,
+                JSON.stringify(resetDates)
+            );
+
+            // Save progress if a reset occurred
+            if (changed) {
+                saveState();
+            }
+        }
 
         // --- Core Functions ---
         function init() {
@@ -699,7 +681,7 @@
             }
         
             // Check whether any scheduled resets are due
-            //checkAutomaticResets();
+            checkAutomaticResets();
         
             render();
         }
