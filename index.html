@@ -380,15 +380,14 @@
                     <button class="btn-outline" onclick="showResetModal('weeklyBP')">Reset Progress</button>
                 </div>
             </div>
+    
+            <form class="add-task-form" onsubmit="handleAddTask(event, 'weeklyBP')">
+                <input type="text" id="weeklyBP-input" placeholder="Add a Battle Pass task..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+        
+            <ul id="weeklyBP-list" class="task-list"></ul>
         </div>
-    
-        <form class="add-task-form" onsubmit="handleAddTask(event, 'weeklyBP')">
-            <input type="text" id="weeklyBP-input" placeholder="Add a Battle Pass task..." required>
-            <button type="submit" class="btn-primary">Add</button>
-        </form>
-    
-        <ul id="weeklyBP-list" class="task-list"></ul>
-    </div>
     
     <!-- Confirmation Modal -->
     <div id="modal-overlay" class="modal-overlay">
